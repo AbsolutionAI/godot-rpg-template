@@ -1,0 +1,49 @@
+[gd_scene load_steps=4 format=3 uid="uid://enemy_basic"]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/BaseEnemy.gd" id="1_base"]
+[ext_resource type="Script" path="res://Scripts/Enemies/StateMachine.gd" id="2_sm"]
+[ext_resource type="Script" path="res://Scripts/Enemies/States/IdleState.gd" id="3_idle"]
+[ext_resource type="Script" path="res://Scripts/Enemies/States/WanderState.gd" id="4_wander"]
+[ext_resource type="Script" path="res://Scripts/Enemies/States/ChaseState.gd" id="5_chase"]
+[ext_resource type="Script" path="res://Scripts/Enemies/States/AttackState.gd" id="6_attack"]
+
+[sub_resource type="RectangleShape2D" id="1"]
+
+[node name="BasicEnemy" type="CharacterBody2D" groups=["enemy"]]
+script = ExtResource("1_base")
+max_health = 30
+speed = 80.0
+damage = 5
+score_value = 100
+detection_range = 200.0
+attack_range = 32.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+color = Color(1, 0.2, 0.2, 1)
+scale = Vector2(1.2, 1.2)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("1")
+
+[node name="Hitbox" type="Area2D" parent="."]
+
+[node name="HitboxShape" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("1")
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("2_sm")
+initial_state = "idle"
+
+[node name="IdleState" type="Node" parent="StateMachine"]
+script = ExtResource("3_idle")
+
+[node name="WanderState" type="Node" parent="StateMachine"]
+script = ExtResource("4_wander")
+
+[node name="ChaseState" type="Node" parent="StateMachine"]
+script = ExtResource("5_chase")
+
+[node name="AttackState" type="Node" parent="StateMachine"]
+script = ExtResource("6_attack")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]

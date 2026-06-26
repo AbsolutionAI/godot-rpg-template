@@ -1,0 +1,5 @@
+.godot/
+*.import
+*.mbak
+*.tresbak
+export/

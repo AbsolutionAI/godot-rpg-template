@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+[resource]
+script = ExtResource("res://Scripts/Player/PlayerStats.gd")
+max_health = 100
+current_health = 100
+speed = 200.0
+attack_damage = 10
+attack_cooldown = 0.5
+dodge_cooldown = 1.0

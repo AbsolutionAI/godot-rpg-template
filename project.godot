@@ -1,0 +1,36 @@
+; Godot 4 RPG Template
+; A production-ready top-down action RPG foundation for Godot 4
+
+[application]
+config/name="RPG Template"
+config/description="A complete top-down action RPG foundation with state-machine AI, inventory, and save/load systems."
+run/main_scene="res://Scenes/UI/MainMenu.tscn"
+config/version="1.0.0"
+boot_splash/bg_color=Color(0.07, 0.07, 0.12, 1)
+config/icon="res://icon.png"
+
+[display]
+window/size/viewport_width=1152
+window/size/viewport_height=648
+window/size/mode=0
+window/size/always_on_top=false
+window/dpi/allow_hidpi=true
+
+[input]
+ui_accept={ "deadzone": 0.5, "events": [ { "input": "ui_accept" } ] }
+move_up={ "deadzone": 0.5, "events": [ { "keycode": 87 }, { "keycode": 4194320 } ] }
+move_down={ "deadzone": 0.5, "events": [ { "keycode": 83 }, { "keycode": 4194322 } ] }
+move_left={ "deadzone": 0.5, "events": [ { "keycode": 65 }, { "keycode": 4194319 } ] }
+move_right={ "deadzone": 0.5, "events": [ { "keycode": 68 }, { "keycode": 4194321 } ] }
+interact={ "deadzone": 0.5, "events": [ { "keycode": 69 } ] }
+inventory={ "deadzone": 0.5, "events": [ { "keycode": 73 } ] }
+pause={ "deadzone": 0.5, "events": [ { "keycode": 4194305 } ] }
+attack={ "deadzone": 0.5, "events": [ { "keycode": 4194325 }, { "button": 2 } ] }
+
+[autoload]
+GameManager="*res://Scripts/Global/GameManager.gd"
+SaveManager="*res://Scripts/Global/SaveManager.gd"
+InventoryManager="*res://Scripts/Global/InventoryManager.gd"
+
+[rendering]
+texture_canvas_border/use_linear=0

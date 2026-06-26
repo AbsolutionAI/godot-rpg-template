@@ -1,0 +1,64 @@
+[gd_scene load_steps=4 format=3 uid="uid://test_level"]
+
+[ext_resource type="PackedScene" path="res://Scenes/Player/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemies/BasicEnemy.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/PauseMenu.tscn" id="3_pause"]
+
+[sub_resource type="RectangleShape2D" id="1"]
+size = Vector2(1152, 32)
+
+[node name="TestLevel" type="Node2D"]
+
+[node name="World" type="TileMap" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="World"]
+position = Vector2(576, 640)
+
+[node name="GroundCollision" type="CollisionShape2D" parent="World/Ground"]
+shape = SubResource("1")
+
+[node name="Walls" type="StaticBody2D" parent="World"]
+
+[node name="WallLeft" type="CollisionShape2D" parent="World/Walls"]
+position = Vector2(0, 340)
+shape = SubResource("1")
+rotation = 1.5708
+
+[node name="WallRight" type="CollisionShape2D" parent="World/Walls"]
+position = Vector2(1152, 340)
+shape = SubResource("1")
+rotation = 1.5708
+
+[node name="WallTop" type="CollisionShape2D" parent="World/Walls"]
+position = Vector2(576, 0)
+shape = SubResource("1")
+
+[node name="Player" parent="."]
+position = Vector2(576, 500)
+
+[node name="EnemySpawn1" parent="."]
+position = Vector2(300, 400)
+
+[node name="EnemyInstance1" parent="EnemySpawn1"]
+instance = ExtResource("2_enemy")
+
+[node name="EnemySpawn2" parent="."]
+position = Vector2(800, 500)
+
+[node name="EnemyInstance2" parent="EnemySpawn2"]
+instance = ExtResource("2_enemy")
+
+[node name="EnemySpawn3" parent="."]
+position = Vector2(400, 550)
+
+[node name="EnemyInstance3" parent="EnemySpawn3"]
+instance = ExtResource("2_enemy")
+
+[node name="EnemySpawn4" parent="."]
+position = Vector2(700, 350)
+
+[node name="EnemyInstance4" parent="EnemySpawn4"]
+instance = ExtResource("2_enemy")
+
+[node name="PauseMenu" parent="."]
+instance = ExtResource("3_pause")

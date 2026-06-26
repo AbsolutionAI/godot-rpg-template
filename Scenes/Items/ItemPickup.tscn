@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3 uid="uid://item_pickup"]
+
+[ext_resource type="Script" path="res://Scripts/Items/ItemPickup.gd" id="1_pickup"]
+
+[sub_resource type="RectangleShape2D" id="1"]
+size = Vector2(16, 16)
+
+[node name="ItemPickup" type="Area2D"]
+script = ExtResource("1_pickup")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+color = Color(1, 1, 0, 1)
+scale = Vector2(0.5, 0.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("1")
+
+[node name="PickupSound" type="AudioStreamPlayer2D" parent="."]
