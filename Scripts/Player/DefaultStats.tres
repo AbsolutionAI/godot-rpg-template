@@ -1,6 +1,9 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" script_class="PlayerStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Player/PlayerStats.gd" id="1_stats"]
+
 [resource]
-script = ExtResource("res://Scripts/Player/PlayerStats.gd")
+script = ExtResource("1_stats")
 max_health = 100
 current_health = 100
 speed = 200.0

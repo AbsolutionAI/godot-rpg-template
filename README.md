@@ -52,6 +52,20 @@ Scenes/
 - **Game jams** — start with movement, AI, and UI already done
 - **Learning Godot** — study clean GDScript architecture patterns
 
+## Headless Checks
+
+CI runs the project headlessly with **Godot 4.7.2-stable** (see `.github/workflows/ci.yml`).
+Run the same checks locally with a Godot 4.x binary on your PATH:
+
+~~~bash
+GODOT=godot bash tests/run_checks.sh
+~~~
+
+The script imports the project, runs the main menu and the test level headlessly, and runs
+`tests/verify_template.gd`, which checks the enemy state machine (idle, wander, chase, attack),
+the player controller, the 20-slot inventory, JSON save/load, and the keyboard + gamepad input map.
+It exits non-zero on any failed check or any engine/script error.
+
 ## License
 
 MIT — use it for anything, commercial included.

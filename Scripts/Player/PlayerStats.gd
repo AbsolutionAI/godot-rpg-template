@@ -1,3 +1,4 @@
+## Player stat block (class PlayerStats). Edit DefaultStats.tres to tune a new game.
 extends Resource
 
 class_name PlayerStats

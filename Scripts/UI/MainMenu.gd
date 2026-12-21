@@ -1,3 +1,4 @@
+## Main menu: New Game, Load Game (disabled when no save exists), and Quit.
 extends Control
 
 func _ready():
@@ -11,6 +12,8 @@ func _ready():
 func _on_start_pressed():
 	get_tree().change_scene_to_file("res://Scenes/Levels/TestLevel.tscn")
 
+
+## Restores the saved score, then opens the test level.
 func _on_load_pressed():
 	var data = SaveManager.load_game()
 	var stats = data.get("player_stats", {})

@@ -1,3 +1,5 @@
+## Pause menu with Resume, Save Game, and Main Menu.
+## Runs while paused (process_mode = always in the scene).
 extends Control
 
 func _ready():
@@ -9,6 +11,8 @@ func _on_resume_pressed():
 	hide()
 	get_tree().paused = false
 
+
+## Saves health, score, level, and position as JSON, then flashes "SAVED!".
 func _on_save_pressed():
 	var stats = {
 		"health": GameManager.player.stats.current_health,

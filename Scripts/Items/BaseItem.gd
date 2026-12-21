@@ -1,3 +1,4 @@
+## Item definition resource (class ItemData). Create .tres files from it to add items.
 extends Resource
 
 class_name ItemData
@@ -9,10 +10,13 @@ class_name ItemData
 @export var stackable: bool = false
 @export var quantity: int = 1
 @export var item_type: String = "consumable"
+## Action applied by InventoryManager.use_item(), e.g. "heal".
 @export var use_action: String = ""
 @export var value: int = 10
 @export var rarity: String = "common"
 
+
+## Converts the resource into the Dictionary format the inventory stores.
 func create_pickup_data() -> Dictionary:
 	return {
 		"id": id,

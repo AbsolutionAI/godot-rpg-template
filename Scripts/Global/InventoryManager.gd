@@ -1,3 +1,6 @@
+## Autoload inventory with a fixed number of slots (20 by default).
+## Items are Dictionaries with at least an "id"; stackable items merge by id.
+## Emits signals so the inventory UI can refresh without polling.
 extends Node
 
 signal inventory_changed
@@ -8,6 +11,9 @@ signal item_removed(item_id: String)
 var items: Array[Dictionary] = []
 var max_slots: int = 20
 
+
+## Adds an item (stacking onto an existing stack when possible).
+## Returns false when the inventory is full.
 func add_item(item_data: Dictionary) -> bool:
 	if items.size() >= max_slots:
 		return false
@@ -26,6 +32,9 @@ func add_item(item_data: Dictionary) -> bool:
 	inventory_changed.emit()
 	return true
 
+
+## Removes a quantity from the first matching stack, or the whole non-stackable item.
+## Returns false when the item is not present.
 func remove_item(item_id: String, quantity: int = 1) -> bool:
 	for i in range(items.size()):
 		if items[i].get("id") == item_id:
@@ -41,12 +50,17 @@ func remove_item(item_id: String, quantity: int = 1) -> bool:
 			return true
 	return false
 
+
+## True when at least one item with this id is held.
 func has_item(item_id: String) -> bool:
 	for item in items:
 		if item.get("id") == item_id and item.get("quantity", 1) > 0:
 			return true
 	return false
 
+
+## Uses the item in a slot by index: applies its use_action (e.g. "heal"),
+## emits item_used, and consumes one unit.
 func use_item(index: int) -> void:
 	if index < 0 or index >= items.size():
 		return
@@ -59,10 +73,14 @@ func use_item(index: int) -> void:
 	item_used.emit(item)
 	remove_item(item.get("id"), 1)
 
+
+## Removes every item.
 func clear():
 	items.clear()
 	inventory_changed.emit()
 
+
+## Total quantity held of an item id across stacks.
 func get_item_count(item_id: String) -> int:
 	var count = 0
 	for item in items:

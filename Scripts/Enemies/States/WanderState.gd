@@ -1,3 +1,5 @@
+## Wander state: walks at half speed toward a random nearby point for 2-4 s,
+## then returns to idle. Switches to chase when the player comes into range.
 extends Node
 
 var state_machine: StateMachine
@@ -6,6 +8,8 @@ var wander_target: Vector2
 var wander_timer: float = 0.0
 var wander_duration: float = 3.0
 
+
+## Picks a new random target within 100 px and a random wander duration.
 func enter():
 	wander_timer = 0.0
 	wander_duration = randf_range(2.0, 4.0)
@@ -13,7 +17,7 @@ func enter():
 		randf_range(-100, 100),
 		randf_range(-100, 100)
 	)
-	enemy.animation_player.play("walk")
+	enemy.play_anim("walk")
 
 func physics_update(delta):
 	wander_timer += delta

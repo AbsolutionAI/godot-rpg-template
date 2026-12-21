@@ -1,3 +1,5 @@
+## Autoload that tracks the active player, score, and level, and re-emits player
+## health changes so UI and game-over logic can listen in one place.
 extends Node
 
 signal game_over
@@ -9,12 +11,16 @@ var player: Node2D
 var score: int = 0
 var current_level: int = 1
 
+
+## Keeps running while the tree is paused so menus still receive signals.
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
+
+## Called by the player in its _ready(); stores it and forwards its health signal.
 func register_player(p: Node2D):
 	player = p
-	player.health_component.health_changed.connect(_on_player_health_changed)
+	player.health_changed.connect(_on_player_health_changed)
 
 func add_score(points: int):
 	score += points
@@ -24,11 +30,15 @@ func next_level():
 	current_level += 1
 	level_changed.emit(current_level)
 
+
+## Re-emits health changes and raises game_over when health reaches zero.
 func _on_player_health_changed(current: int, max_hp: int):
 	health_changed.emit(current, max_hp)
 	if current <= 0:
 		game_over.emit()
 
+
+## Clears score and level for a new game.
 func reset_game():
 	score = 0
 	current_level = 1

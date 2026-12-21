@@ -1,3 +1,5 @@
+## Attack state: damages the player on entry and again whenever the cooldown allows.
+## Returns to chase when the player moves out of attack range.
 extends Node
 
 var state_machine: StateMachine
