@@ -6,3 +6,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make smoke
+
+  godot:
+    name: godot headless checks
+    runs-on: ubuntu-latest
+    env:
+      # Pinned Godot release used by CI (official Linux x86_64 build).
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot ${{ env.GODOT_VERSION }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          godot --version
+      - name: Import, run scenes, and run scripted checks
+        run: bash tests/run_checks.sh

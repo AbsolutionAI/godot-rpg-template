@@ -33,32 +33,27 @@ rotation = 1.5708
 position = Vector2(576, 0)
 shape = SubResource("1")
 
-[node name="Player" parent="."]
+[node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(576, 500)
 
-[node name="EnemySpawn1" parent="."]
+[node name="EnemySpawn1" type="Node2D" parent="."]
 position = Vector2(300, 400)
 
-[node name="EnemyInstance1" parent="EnemySpawn1"]
-instance = ExtResource("2_enemy")
+[node name="EnemyInstance1" parent="EnemySpawn1" instance=ExtResource("2_enemy")]
 
-[node name="EnemySpawn2" parent="."]
+[node name="EnemySpawn2" type="Node2D" parent="."]
 position = Vector2(800, 500)
 
-[node name="EnemyInstance2" parent="EnemySpawn2"]
-instance = ExtResource("2_enemy")
+[node name="EnemyInstance2" parent="EnemySpawn2" instance=ExtResource("2_enemy")]
 
-[node name="EnemySpawn3" parent="."]
+[node name="EnemySpawn3" type="Node2D" parent="."]
 position = Vector2(400, 550)
 
-[node name="EnemyInstance3" parent="EnemySpawn3"]
-instance = ExtResource("2_enemy")
+[node name="EnemyInstance3" parent="EnemySpawn3" instance=ExtResource("2_enemy")]
 
-[node name="EnemySpawn4" parent="."]
+[node name="EnemySpawn4" type="Node2D" parent="."]
 position = Vector2(700, 350)
 
-[node name="EnemyInstance4" parent="EnemySpawn4"]
-instance = ExtResource("2_enemy")
+[node name="EnemyInstance4" parent="EnemySpawn4" instance=ExtResource("2_enemy")]
 
-[node name="PauseMenu" parent="."]
-instance = ExtResource("3_pause")
+[node name="PauseMenu" parent="." instance=ExtResource("3_pause")]

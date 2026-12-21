@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://inventory_slot"]
+
+[ext_resource type="Script" path="res://Scripts/UI/InventorySlot.gd" id="1_slot"]
+
+[node name="InventorySlot" type="Button"]
+custom_minimum_size = Vector2(220, 36)
+script = ExtResource("1_slot")

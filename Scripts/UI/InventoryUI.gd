@@ -1,3 +1,5 @@
+## Inventory panel: rebuilds one InventorySlot per item whenever the inventory changes.
+## Pressing a slot uses that item.
 extends Control
 
 var inventory: InventoryManager

@@ -1,3 +1,5 @@
+## Health bar that follows a player's health_changed signal.
+## Turns red when health drops to 30% or below.
 extends ProgressBar
 
 @export var player_path: NodePath
