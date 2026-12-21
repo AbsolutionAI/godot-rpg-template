@@ -3,3 +3,7 @@
 *.mbak
 *.tresbak
 export/
+.env
+node_modules/
+__pycache__/
+*.db
