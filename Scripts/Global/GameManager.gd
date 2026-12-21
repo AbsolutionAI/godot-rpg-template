@@ -10,6 +10,8 @@ signal level_changed(new_level: int)
 var player: Node2D
 var score: int = 0
 var current_level: int = 1
+## Set by the main menu Load Game button; the next player to register restores the save.
+var load_pending: bool = false
 
 
 ## Keeps running while the tree is paused so menus still receive signals.
@@ -21,6 +23,10 @@ func _ready():
 func register_player(p: Node2D):
 	player = p
 	player.health_changed.connect(_on_player_health_changed)
+	if load_pending:
+		load_pending = false
+		# Player is in the tree now, so position and stats can be restored safely.
+		SaveManager.apply_save_data()
 
 func add_score(points: int):
 	score += points

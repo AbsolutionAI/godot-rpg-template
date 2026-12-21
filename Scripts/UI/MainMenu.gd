@@ -9,17 +9,21 @@ func _ready():
 	var save = SaveManager.load_game()
 	$VBoxContainer/LoadButton.disabled = save.is_empty()
 
+## Starts a fresh game: clears score, level, inventory, and any pending load.
 func _on_start_pressed():
+	GameManager.load_pending = false
+	GameManager.reset_game()
+	InventoryManager.clear()
 	get_tree().change_scene_to_file("res://Scenes/Levels/TestLevel.tscn")
 
 
-## Restores the saved score, then opens the test level.
+## Opens the test level and asks GameManager to restore the save once the player registers.
 func _on_load_pressed():
-	var data = SaveManager.load_game()
-	var stats = data.get("player_stats", {})
-	if stats:
-		GameManager.score = stats.get("score", 0)
+	if SaveManager.load_game().is_empty():
+		return
+	GameManager.load_pending = true
 	get_tree().change_scene_to_file("res://Scenes/Levels/TestLevel.tscn")
+
 
 func _on_quit_pressed():
 	get_tree().quit()

@@ -2,7 +2,8 @@ extends SceneTree
 ## Headless verification for the RPG template. Run with:
 ##   godot --headless --path . --script res://tests/verify_template.gd
 ## Covers: project load, test level contents, enemy 4-state AI, player controller,
-## 20-slot inventory, JSON save/load, keyboard + gamepad input map, and script parsing.
+## 20-slot inventory, JSON save/load, keyboard + gamepad input map, script parsing,
+## the pause toggle, and a full save/load round trip through the menus.
 ## Prints one PASS/FAIL line per check and exits 0 only when every check passed
 ## and the engine reported no script or resource errors.
 
@@ -54,6 +55,8 @@ func _run() -> void:
 	await _test_inventory()
 	await _test_save_load()
 	await _test_level_and_ai()
+	await _test_pause_toggle()
+	await _test_full_save_load_round_trip()
 	_finish()
 
 
@@ -323,3 +326,153 @@ func _test_level_and_ai() -> void:
 	await create_timer(0.7).timeout
 	await _frames(3)
 	_check("player is removed after death", not is_instance_valid(player))
+
+func _press_key(code: Key) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	ev.keycode = code
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await _frames(2)
+	var up := InputEventKey.new()
+	up.physical_keycode = code
+	up.keycode = code
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _frames(2)
+
+
+func _press_joy_button(button: JoyButton) -> void:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = button
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await _frames(2)
+	var up := InputEventJoypadButton.new()
+	up.button_index = button
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _frames(2)
+
+
+# Loads a fresh copy of a scene as the current scene and waits for it to be ready.
+func _change_to(path: String) -> Node:
+	for child in root.get_children():
+		if child is Node and not (String(child.name) in ["GameManager", "SaveManager", "InventoryManager"]):
+			child.queue_free()
+	await _frames(2)
+	var scene = load(path).instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	await _frames(3)
+	return scene
+
+
+# --- Pause toggle (REQ-GODOT-007) ------------------------------------------
+
+func _test_pause_toggle() -> void:
+	paused = false
+	var level = await _change_to("res://Scenes/Levels/TestLevel.tscn")
+	var menu = level.get_node_or_null("PauseMenu")
+	_check("pause: test level has pause menu", menu != null)
+	if menu == null:
+		return
+	_check("pause: menu starts hidden and game running", not menu.visible and not paused)
+
+	await _press_key(KEY_ESCAPE)
+	_check("pause: Escape opens PauseMenu", menu.visible)
+	_check("pause: Escape pauses the scene tree", paused)
+
+	await _press_key(KEY_ESCAPE)
+	_check("pause: Escape again closes PauseMenu", not menu.visible)
+	_check("pause: Escape again unpauses the scene tree", not paused)
+
+	await _press_joy_button(JOY_BUTTON_START)
+	_check("pause: gamepad Start opens PauseMenu", menu.visible and paused)
+
+	menu.get_node("VBoxContainer/ResumeButton").pressed.emit()
+	await _frames(2)
+	_check("pause: Resume button closes PauseMenu and unpauses", not menu.visible and not paused)
+
+	await _press_joy_button(JOY_BUTTON_START)
+	_check("pause: gamepad Start pauses again", menu.visible and paused)
+	await _press_joy_button(JOY_BUTTON_START)
+	_check("pause: gamepad Start again resumes", not menu.visible and not paused)
+
+
+# --- Full save/load round trip (REQ-GODOT-004) ------------------------------
+
+func _test_full_save_load_round_trip() -> void:
+	paused = false
+	sm.delete_save()
+	var level = await _change_to("res://Scenes/Levels/TestLevel.tscn")
+	var player = level.get_node_or_null("Player")
+	var menu = level.get_node_or_null("PauseMenu")
+	if player == null or menu == null:
+		_check("save/load: level has player and pause menu", false)
+		return
+
+	# Set up a distinctive state.
+	player.stats.current_health = 37
+	player.update_health_ui()
+	player.global_position = Vector2(321.5, 234.25)
+	gm.score = 750
+	gm.current_level = 3
+	im.clear()
+	im.add_item({"id": "potion", "name": "Potion", "stackable": true, "quantity": 3, "use_action": "heal", "value": 10})
+	im.add_item({"id": "sword", "name": "Sword", "stackable": false, "quantity": 1})
+
+	# Save through the pause menu's Save Game button while paused.
+	await _press_key(KEY_ESCAPE)
+	_check("save/load: game paused before saving", paused and menu.visible)
+	menu.get_node("VBoxContainer/SaveButton").pressed.emit()
+	await _frames(2)
+	_check("save/load: Save Game button writes the save file", FileAccess.file_exists("user://savegame.json"))
+	var saved: Dictionary = sm.load_game()
+	var saved_inv: Array = saved.get("inventory", [])
+	_check("save/load: save file contains inventory", saved_inv.size() == 2, str(saved_inv))
+	await _press_key(KEY_ESCAPE)
+	_check("save/load: game resumed after saving", not paused)
+
+	# Leave to the main menu, then scramble all live state.
+	menu.get_node("VBoxContainer/MenuButton").pressed.emit()
+	await _frames(3)
+	var main = current_scene
+	_check("save/load: returned to main menu", main != null and main.get_node_or_null("VBoxContainer/LoadButton") != null)
+	if main == null or main.get_node_or_null("VBoxContainer/LoadButton") == null:
+		return
+	_check("save/load: Load Game enabled when a save exists", not main.get_node("VBoxContainer/LoadButton").disabled)
+	gm.score = 0
+	gm.current_level = 1
+	im.clear()
+	im.add_item({"id": "junk", "name": "Junk", "stackable": false, "quantity": 1})
+
+	# Load Game from the main menu.
+	main.get_node("VBoxContainer/LoadButton").pressed.emit()
+	await _frames(4)
+	level = current_scene
+	player = level.get_node_or_null("Player") if level != null else null
+	_check("save/load: Load Game opens the test level with a player", player is CharacterBody2D)
+	if not (player is CharacterBody2D):
+		return
+	_check("save/load: player health restored", player.stats.current_health == 37, "hp=%d" % player.stats.current_health)
+	_check("save/load: player health bar shows restored health", int(player.health_bar.value) == 37)
+	_check("save/load: player position restored", player.global_position.is_equal_approx(Vector2(321.5, 234.25)), str(player.global_position))
+	_check("save/load: score restored", gm.score == 750, "score=%d" % gm.score)
+	_check("save/load: level restored", gm.current_level == 3, "level=%d" % gm.current_level)
+	_check("save/load: inventory restored (2 slots, junk gone)", im.items.size() == 2 and not im.has_item("junk"), str(im.items))
+	_check("save/load: stacked item quantity restored", im.get_item_count("potion") == 3, "count=%d" % im.get_item_count("potion"))
+	_check("save/load: item data preserved", im.items.size() == 2 and str(im.items[0].get("name")) == "Potion" and str(im.items[0].get("use_action")) == "heal" and int(im.items[0].get("value", 0)) == 10 and str(im.items[1].get("id")) == "sword", str(im.items))
+	_check("save/load: pending load flag cleared", not gm.load_pending)
+
+	# New Game must start fresh and not re-apply the save.
+	level = null
+	main = await _change_to("res://Scenes/UI/MainMenu.tscn")
+	main.get_node("VBoxContainer/StartButton").pressed.emit()
+	await _frames(4)
+	level = current_scene
+	player = level.get_node_or_null("Player") if level != null else null
+	_check("new game: player starts at full health", player is CharacterBody2D and player.stats.current_health == player.stats.max_health)
+	_check("new game: score reset", gm.score == 0, "score=%d" % gm.score)
+	_check("new game: inventory cleared", im.items.is_empty(), str(im.items))
+	sm.delete_save()
